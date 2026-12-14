@@ -1,21 +1,23 @@
 /*
  * On initiation. `engine` is not attached to any project or room for any specific user.
+ *
+ * Values come from Vite env vars (see .env.example). RTC tokens are short-lived:
+ * generate them on a server with your AppKey and never commit them.
  */
 
+const parseTokens = (raw: string | undefined): { userId: string; token: string }[] => {
+  if (!raw) return [];
+  try {
+    return JSON.parse(raw);
+  } catch {
+    console.error('VITE_RTC_TOKENS must be a JSON array of { userId, token }');
+    return [];
+  }
+};
+
 const config = {
-  appId: '6732f7590b4de20189692f2c',
-  roomId: 'test-room',
-  tokens: [
-    {
-      userId: 'ashu',
-      token:
-        '0016732f7590b4de20189692f2cQwBAX2cE/jszZ352PGcJAHRlc3Qtcm9vbQQAYXNodQYAAAB+djxnAQB+djxnAgB+djxnAwB+djxnBAB+djxnBQB+djxnIAAS5hRdhkizT5CuWZ0XeV6rzPPMJtOhj7W8iahso7wabA==',
-    },
-    {
-      userId: 'test-user',
-      token:
-        '0016732f7590b4de20189692f2cSADCOT0C27MzZ1vuPGcJAHRlc3Qtcm9vbQkAdGVzdC11c2VyBgAAAFvuPGcBAFvuPGcCAFvuPGcDAFvuPGcEAFvuPGcFAFvuPGcgAOiG4yQIC60AVzx9jeDpqsOZudtF8HXHe++Cadm9uKVA',
-    },
-  ],
+  appId: import.meta.env.VITE_RTC_APP_ID ?? '',
+  roomId: import.meta.env.VITE_RTC_ROOM_ID ?? 'test-room',
+  tokens: parseTokens(import.meta.env.VITE_RTC_TOKENS),
 };
 export default config;
